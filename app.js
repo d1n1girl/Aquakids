@@ -38,7 +38,12 @@ async function loadCard() {
 }
 
 async function loadSlots() {
-  const { data, error } = await sb.from('slot_overview').select('id, starts_at, ends_at')
+  const { data: closures } = await sb.from('closures').select('from_date, to_date, name');
+  const isClosed = (iso) => {
+    const day = iso.slice(0, 10);
+    return (closures || []).find((c) => day >= c.from_date && day <= c.to_date);
+  };
+  const { data, error } = await sb.from('slot_overview').select('id, starts_at, ends_at, location_name')
     .eq('is_booked', false)
     .gte('starts_at', new Date().toISOString())
     .order('starts_at')
@@ -55,7 +60,9 @@ async function loadSlots() {
       showMsg(error ? error.message : 'Gebucht.');
       await refresh();
     });
-    const li = el('li', fmt(s.starts_at) + ' ');
+    const closed = isClosed(s.starts_at);
+    const li = el('li', fmt(s.starts_at) + (s.location_name ? ' · ' + s.location_name : '') + (closed ? ' · ' + (closed.name || 'geschlossen') : ''));
+    if (closed) li.classList.add('closed');
     li.append(btn);
     ul.append(li);
   }
@@ -74,8 +81,8 @@ async function loadBookings() {
     const normal = el('button', 'Absagen');
     const sick = el('button', 'Krank absagen');
     const cancel = async (isSick) => {
-      const { error } = await sb.rpc('cancel_booking', { p_booking: b.id, p_sick: isSick });
-      showMsg(error ? error.message : 'Abgesagt.');
+      const { data: kind, error } = await sb.rpc('cancel_booking', { p_booking: b.id, p_sick: isSick });
+      showMsg(error ? error.message : (kind === 'spaet' ? 'Abgesagt. Weniger als 24h vorher: die Stunde wird neu eingeplant.' : 'Abgesagt.'));
       await refresh();
     };
     normal.addEventListener('click', () => cancel(false));
