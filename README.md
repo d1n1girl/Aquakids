@@ -1,35 +1,33 @@
 # Aquakids
 
-Planungs-App für Schwimmunterricht: Slots, Absagen, 10er-Karten, Rechnungen.
+Planungs-App für Schwimmunterricht: Kunden melden sich an und buchen freie Slots, sehen ihre Termine und können absagen.
 
 ## Stand
 
-- `js/rules.js`: Regeln für Absagen (24h-Frist, 2 reguläre + 2 Krankheits-Bonus, Verschiebung um eine Woche, 12-Wochen-Fenster). Getestet mit `node --test js/rules.test.mjs` (6/6 grün).
-- `index.html`: Platzhalter. Noch keine Oberfläche.
+- `supabase/schema.sql`: Tabellen, Row Level Security, Buchen und Absagen als Datenbankfunktionen. **Ungetestet**, muss im Supabase-SQL-Editor laufen.
+- `config.js`: Platzhalter für Supabase-URL und anon key. **Noch eintragen.**
+- `index.html`, `app.js`: Anmeldung per E-Mail-Link, freie Termine buchen, eigene Termine absagen (normal oder krank).
+- `js/rules.js` plus `js/rules.test.mjs`: Referenzregeln, 6 Tests grün. Die SQL-Funktion `cancel_booking` setzt dieselben Regeln um.
 
-## Noch nicht gebaut
+## Einrichtung
 
-- Kundenzugang mit Login (braucht ein Backend, z. B. Supabase oder Firebase).
-- Stundenübersicht und Rechnungs-Download pro Kunde (Ziel: wichtigstes Feature).
-- Upload von Rechnungen und Erinnerung an den Upload.
-- Slot-Verwaltung (frei/belegt, Unterricht ab 14 bis 20 Uhr, ab April mehr Slots).
-- Öffnungszeiten und Google Maps (braucht Datenquelle und API-Schlüssel).
-- Benachrichtigungen (Absage, Änderung, Erinnerung).
+1. Supabase-Projekt anlegen, SQL aus `supabase/schema.sql` im SQL-Editor ausführen.
+2. Authentication > URL Configuration: Site URL und Redirect auf deine Webseite setzen.
+3. `config.js` mit URL und anon key füllen.
+4. Freie Slots anlegen: Table Editor, Tabelle `slots`, `starts_at` und `ends_at` eintragen.
+5. Kunden anlegen: Tabelle `cards` mit `customer_id` (aus Authentication), `starts_on`.
+6. Webseite veröffentlichen, z. B. GitHub Pages (Repo muss dafür öffentlich sein oder einen Paid-Plan haben).
 
-## Annahmen (bitte prüfen)
+## Noch offen
 
-- Stundenraster: täglich 14:00 bis 20:00 Uhr. Umgesetzt wird es noch nicht.
-- Eine Stunde pro Woche, 10 Stunden pro Karte.
-- Krankheits-Bonus gilt nur mit Absage mindestens 24 Stunden vorher.
+- Verschieben der restlichen Stunden nach einer Absage (heute nur gebucht/abgesagt, nicht verschoben).
+- Benachrichtigungen: Kunde bei Änderung, Nadine bei Absage.
+- Rechnungen: Upload durch dich, Ansicht für Kunden, Erinnerung an den Upload.
+- Öffnungszeiten und Google Maps.
+- Admin-Oberfläche (heute über Supabase Table Editor).
+- **Regel-Widerspruch:** 10 Stunden + 4 Absagen passen nicht in 12 Wochen. Entscheidung A (14 Wochen) oder B (Bonus über 12 Wochen hinaus) steht noch aus.
 
-## Widerspruch in den Regeln
+## Annahmen
 
-10 Stunden + 4 Absagen = 14 Termine in 12 Wochen. Bei einer Stunde pro Woche passen nur 2 Absagen ins Fenster. Die Regel "2 reguläre + 2 Bonus" braucht also eine von zwei Änderungen:
-1. Das Fenster auf 14 Wochen verlängern, oder
-2. Bonus-Absagen dürfen über 12 Wochen hinaus gehen (der Code markiert das als `fitsInWindow: false`).
-
-Welche Variante gilt, entscheidest du.
-
-## Starten
-
-`node --test js/rules.test.mjs`
+- Absage nur mindestens 24 Stunden vorher, auch Krankheits-Bonus.
+- Eine Stunde pro Woche.

@@ -5,15 +5,36 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Aquakids</title>
   <style>
-    body { font-family: system-ui, sans-serif; margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #e6f4fb; color: #0b3c5d; }
-    main { text-align: center; padding: 2rem; }
-    h1 { font-size: 2.5rem; margin-bottom: 0.5rem; }
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; color: #0b3c5d; }
+    h1 { color: #0b3c5d; }
+    li { margin: 0.4rem 0; }
+    button { margin-left: 0.4rem; }
+    #msg { color: #b00020; min-height: 1.2em; }
   </style>
 </head>
 <body>
-  <main>
-    <h1>Aquakids</h1>
-    <p>Grundgerüst. Die eigentlichen Features folgen.</p>
-  </main>
+  <h1>Aquakids</h1>
+
+  <section id="login">
+    <h2>Anmelden</h2>
+    <form id="login-form">
+      <input id="email" type="email" required placeholder="deine@email.de">
+      <button type="submit">Link senden</button>
+    </form>
+    <p id="login-msg"></p>
+  </section>
+
+  <section id="app" hidden>
+    <p><button id="logout">Abmelden</button></p>
+    <p id="card-info"></p>
+    <h2>Freie Termine</h2>
+    <ul id="slots"></ul>
+    <h2>Meine Termine</h2>
+    <ul id="bookings"></ul>
+  </section>
+
+  <p id="msg"></p>
+
+  <script type="module" src="app.js"></script>
 </body>
 </html>
