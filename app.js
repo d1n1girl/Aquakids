@@ -2,6 +2,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
 import { PRICES } from './prices.js';
 
+const NOCH_NICHT_VERBUNDEN = SUPABASE_URL.includes('DEINE-PROJEKT-ID') || SUPABASE_ANON_KEY.includes('DEIN-ANON-KEY');
 const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const $ = (id) => document.getElementById(id);
 const TRIAL_MIN = 30;
@@ -227,6 +228,12 @@ $('agb-ok').checked = !!gespeichert.agb;
 $('agb-ok').addEventListener('change', speichereEingaben);
 $('tab-login').addEventListener('click', speichereEingaben);
 $('tab-register').addEventListener('click', speichereEingaben);
+
+if (NOCH_NICHT_VERBUNDEN) {
+  $('submit').disabled = true;
+  $('login-msg').textContent = 'Portal noch nicht verbunden: Supabase-Werte in config.js fehlen.';
+  $('login-msg').className = 'msg fehler';
+}
 
 renderPrices();
 setModus(gespeichert.modus || 'login');
