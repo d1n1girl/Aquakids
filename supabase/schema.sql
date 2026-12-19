@@ -98,15 +98,14 @@ exception when unique_violation then
   raise exception 'Slot ist schon belegt';
 end $$;
 
--- Absagen: 24h-Frist, 2 reguläre + 2 Krankheits-Bonus pro Karte.
+-- Absagen: 24h-Frist, maximal 2 Absagen pro Karte (regulär oder krank).
 -- Verschieben der restlichen Stunden ist noch nicht drin.
 create or replace function cancel_booking(p_booking uuid, p_sick boolean default false) returns text
 language plpgsql security definer set search_path = public as $$
 declare
   b bookings;
   s slots;
-  normal_used int;
-  sick_used int;
+  used int;
 begin
   select * into b from bookings where id = p_booking;
   if not found or b.customer_id <> auth.uid() then raise exception 'Nicht erlaubt'; end if;
@@ -117,12 +116,11 @@ begin
     raise exception 'Weniger als 24 Stunden vorher, nicht kostenlos';
   end if;
 
-  select count(*) filter (where not sick), count(*) filter (where sick)
-    into normal_used, sick_used
+  select count(*) into used
     from bookings where card_id = b.card_id and cancelled_at is not null;
 
-  if (not p_sick and normal_used >= 2) or (p_sick and sick_used >= 2) then
-    raise exception 'Keine Absagen mehr';
+  if used >= 2 then
+    raise exception 'Keine Absagen mehr auf dieser Karte';
   end if;
 
   update bookings set cancelled_at = now(), sick = p_sick where id = p_booking;

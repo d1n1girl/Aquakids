@@ -7,7 +7,7 @@ Planungs-App für Schwimmunterricht: Kunden melden sich an und buchen freie Slot
 - `supabase/schema.sql`: Tabellen, Row Level Security, Buchen und Absagen als Datenbankfunktionen. **Ungetestet**, muss im Supabase-SQL-Editor laufen.
 - `config.js`: Platzhalter für Supabase-URL und anon key. **Noch eintragen.**
 - `index.html`, `app.js`: Anmeldung per E-Mail-Link, freie Termine buchen, eigene Termine absagen (normal oder krank).
-- `js/rules.js` plus `js/rules.test.mjs`: Referenzregeln, 6 Tests grün. Die SQL-Funktion `cancel_booking` setzt dieselben Regeln um.
+- `js/rules.js` plus `js/rules.test.mjs`: Referenzregeln, Tests grün. Die SQL-Funktion `cancel_booking` setzt dieselben Regeln um.
 
 ## Einrichtung
 
@@ -25,9 +25,10 @@ Planungs-App für Schwimmunterricht: Kunden melden sich an und buchen freie Slot
 - Rechnungen: Upload durch dich, Ansicht für Kunden, Erinnerung an den Upload.
 - Öffnungszeiten und Google Maps.
 - Admin-Oberfläche (heute über Supabase Table Editor).
-- **Regel-Widerspruch:** 10 Stunden + 4 Absagen passen nicht in 12 Wochen. Entscheidung A (14 Wochen) oder B (Bonus über 12 Wochen hinaus) steht noch aus.
+- Regel entschieden: 2 Absagen pro Karte, regulär oder krank. Die 12 Wochen mit 10 Stunden plus 2 Absagen passen.
+- Null Puffer: Die 2 Absagen verbrauchen die 2 freien Wochen komplett.
 
 ## Annahmen
 
-- Absage nur mindestens 24 Stunden vorher, auch Krankheits-Bonus.
-- Eine Stunde pro Woche.
+- Absage nur mindestens 24 Stunden vorher, auch bei Krankheit.
+- Eine Stunde pro Woche, 10 Stunden pro Karte, 12-Wochen-Fenster ab Kartenstart.
