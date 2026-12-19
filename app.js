@@ -200,7 +200,29 @@ function renderPrices() {
   void PRICES;
 }
 
+// Eingaben merken, damit Refresh oder Zurück nichts löscht. Passwort wird NICHT gespeichert.
+const FORM_KEY = 'aquakids-form';
+function gespeicherteEingaben() {
+  try { return JSON.parse(localStorage.getItem(FORM_KEY)) || {}; } catch { return {}; }
+}
+function speichereEingaben() {
+  localStorage.setItem(FORM_KEY, JSON.stringify({
+    modus,
+    email: $('email').value,
+    name: $('name').value,
+    agb: $('agb-ok').checked,
+  }));
+}
+const gespeichert = gespeicherteEingaben();
+$('email').value = gespeichert.email || '';
+$('name').value = gespeichert.name || '';
+$('agb-ok').checked = !!gespeichert.agb;
+['email', 'name'].forEach((id) => $(id).addEventListener('input', speichereEingaben));
+$('agb-ok').addEventListener('change', speichereEingaben);
+$('tab-login').addEventListener('click', speichereEingaben);
+$('tab-register').addEventListener('click', speichereEingaben);
+
 renderPrices();
-setModus('login');
+setModus(gespeichert.modus || 'login');
 sb.auth.onAuthStateChange(() => render());
 render();

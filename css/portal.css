@@ -92,3 +92,9 @@ ul.liste li.closed { background: repeating-linear-gradient(45deg,#e5e7eb,#e5e7eb
 
 footer { margin-top: 1rem; color: #fff; font-size: .9rem; text-shadow: 0 1px 8px rgba(0,0,0,.3); }
 footer a { color: #fff; }
+
+.kontakt { display: flex; gap: 1rem; align-items: center; }
+.kontakt .portrait { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; flex: none; border: 2px solid rgba(255,255,255,.9); }
+.kontakt h2 { margin-top: 0; }
+.kontakt p { margin: .4rem 0; }
+.kontakt .btn { margin-top: .3rem; }
