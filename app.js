@@ -7,8 +7,13 @@ const $ = (id) => document.getElementById(id);
 const TRIAL_MIN = 30;
 let cardId = null;
 let closures = [];
+let modus = 'login'; // 'login' | 'register'
 
-const showMsg = (text) => { $('msg').textContent = text; };
+const setMsg = (id, text, art = 'fehler') => {
+  const el = $(id);
+  el.textContent = text;
+  el.className = 'msg ' + (text ? art : '');
+};
 const fmt = (iso) => new Date(iso).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' });
 const hhmm = (d) => d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
 
@@ -24,14 +29,48 @@ function closureFor(iso) {
   return closures.find((c) => day >= c.from_date && day <= c.to_date);
 }
 
+// Umschalten Anmelden / Registrieren
+function setModus(neu) {
+  modus = neu;
+  const reg = neu === 'register';
+  $('tab-login').setAttribute('aria-selected', String(!reg));
+  $('tab-register').setAttribute('aria-selected', String(reg));
+  $('name-feld').hidden = !reg;
+  $('agb-feld').hidden = !reg;
+  $('submit').textContent = reg ? 'Konto erstellen' : 'Anmelden';
+  $('passwort').setAttribute('autocomplete', reg ? 'new-password' : 'current-password');
+  setMsg('login-msg', '');
+}
+$('tab-login').addEventListener('click', () => setModus('login'));
+$('tab-register').addEventListener('click', () => setModus('register'));
+
 $('login-form').addEventListener('submit', async (e) => {
   e.preventDefault();
-  if (!$('agb-ok').checked) return ($('login-msg').textContent = 'Bitte die AGB akzeptieren.');
-  const { error } = await sb.auth.signInWithOtp({
-    email: $('email').value.trim(),
-    options: { emailRedirectTo: location.href },
+  const email = $('email').value.trim();
+  const passwort = $('passwort').value;
+  if (!email || passwort.length < 8) return setMsg('login-msg', 'Bitte E-Mail und ein Passwort mit mind. 8 Zeichen eingeben.');
+
+  if (modus === 'login') {
+    const { error } = await sb.auth.signInWithPassword({ email, password: passwort });
+    return setMsg('login-msg', error ? 'Anmeldung fehlgeschlagen: E-Mail oder Passwort prüfen.' : '', 'ok');
+  }
+
+  if (!$('agb-ok').checked) return setMsg('login-msg', 'Bitte die AGB akzeptieren.');
+  const name = $('name').value.trim();
+  const { error } = await sb.auth.signUp({
+    email,
+    password: passwort,
+    options: { data: { name }, emailRedirectTo: location.href },
   });
-  $('login-msg').textContent = error ? error.message : 'Link per E-Mail verschickt. Damit bist du registriert.';
+  if (error) return setMsg('login-msg', error.message);
+  setMsg('login-msg', 'Konto erstellt. Bitte bestätige die E-Mail, dann kannst du dich anmelden.', 'ok');
+});
+
+$('vergessen').addEventListener('click', async () => {
+  const email = $('email').value.trim();
+  if (!email) return setMsg('login-msg', 'Bitte zuerst deine E-Mail eintragen.');
+  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.href });
+  setMsg('login-msg', error ? error.message : 'Link zum Zurücksetzen per E-Mail verschickt.', error ? 'fehler' : 'ok');
 });
 
 $('logout').addEventListener('click', () => sb.auth.signOut());
@@ -44,19 +83,19 @@ $('notify-form').addEventListener('submit', async (e) => {
     day: $('notify-day').value,
     kind: $('notify-kind').value,
   });
-  showMsg(error ? error.message : 'Gespeichert.');
+  setMsg('msg', error ? error.message : 'Gespeichert.', error ? 'fehler' : 'ok');
 });
 
 async function loadCard() {
   const { data, error } = await sb.from('cards').select('id, starts_on').order('created_at').limit(1);
-  if (error) return showMsg(error.message);
+  if (error) return setMsg('msg', error.message);
   if (!data.length) {
     cardId = null;
-    $('card-info').textContent = 'Keine 10er-Karte. Du kannst Kennenlernstunden buchen.';
+    $('card-info').textContent = 'Keine 10er-Karte. Kennenlernstunden sind buchbar.';
     return;
   }
   cardId = data[0].id;
-  $('card-info').textContent = `10er-Karte gestartet am ${data[0].starts_on}`;
+  $('card-info').textContent = `10er-Karte seit ${data[0].starts_on}`;
 }
 
 async function loadSlots() {
@@ -69,40 +108,42 @@ async function loadSlots() {
     .limit(200);
   const ul = $('slots');
   ul.replaceChildren();
-  if (error) return showMsg(error.message);
+  if (error) return setMsg('msg', error.message);
   const free = data.filter((s) => s.kind === 'gruen' ? s.trials_taken < s.trial_capacity : !s.is_booked);
   if (!free.length) ul.append(el('li', 'Gerade keine freien Termine.'));
 
   for (const s of free) {
-    const li = el('li', `${fmt(s.starts_at)}${s.location_name ? ' · ' + s.location_name : ''}`);
     const closed = closureFor(s.starts_at);
+    const li = el('li', `${fmt(s.starts_at)}${s.location_name ? ' · ' + s.location_name : ''}`);
     if (closed) {
       li.classList.add('closed');
-      li.append(' · ' + (closed.name || 'Ferien/Feiertag'));
+      li.append(el('span', closed.name || 'Ferien/Feiertag', { className: 'badge' }));
     }
+    const aktion = el('div', '', { className: 'zeile' });
     if (s.kind === 'gruen') {
       li.classList.add('green');
-      li.append(` · Kennenlern frei: ${s.trial_capacity - s.trials_taken} von ${s.trial_capacity}`);
+      li.append(el('span', `Kennenlern frei: ${s.trial_capacity - s.trials_taken} von ${s.trial_capacity}`, { className: 'badge' }));
       const taken = await takenStarts(s.id);
       for (let t = new Date(s.starts_at); t < new Date(s.ends_at); t = new Date(t.getTime() + TRIAL_MIN * 60000)) {
         if (taken.has(t.toISOString()) || t < new Date()) continue;
-        const btn = el('button', `Kennenlern ${hhmm(t)}`);
+        const btn = el('button', `Kennenlern ${hhmm(t)}`, { className: 'btn btn-klein' });
         btn.addEventListener('click', async () => {
           const { error } = await sb.rpc('book_trial', { p_slot: s.id, p_starts: t.toISOString() });
-          showMsg(error ? error.message : 'Kennenlernstunde gebucht.');
+          setMsg('msg', error ? error.message : 'Kennenlernstunde gebucht.', error ? 'fehler' : 'ok');
           await refresh();
         });
-        li.append(btn);
+        aktion.append(btn);
       }
     } else if (cardId) {
-      const btn = el('button', 'Buchen');
+      const btn = el('button', 'Buchen', { className: 'btn btn-klein' });
       btn.addEventListener('click', async () => {
         const { error } = await sb.rpc('book_slot', { p_slot: s.id, p_card: cardId });
-        showMsg(error ? error.message : 'Gebucht.');
+        setMsg('msg', error ? error.message : 'Gebucht.', error ? 'fehler' : 'ok');
         await refresh();
       });
-      li.append(btn);
+      aktion.append(btn);
     }
+    li.append(aktion);
     ul.append(li);
   }
 }
@@ -120,21 +161,23 @@ async function loadBookings() {
     .order('created_at');
   const ul = $('bookings');
   ul.replaceChildren();
-  if (error) return showMsg(error.message);
+  if (error) return setMsg('msg', error.message);
   if (!data.length) ul.append(el('li', 'Keine aktiven Termine.'));
   for (const b of data) {
-    const li = el('li', fmt(b.slots.starts_at) + ' ');
+    const li = el('li', fmt(b.slots.starts_at));
+    const aktion = el('div', '', { className: 'zeile' });
     for (const [label, isSick] of [['Absagen', false], ['Krank absagen', true]]) {
-      const btn = el('button', label);
+      const btn = el('button', label, { className: 'btn btn-klein btn-ghost' });
       btn.addEventListener('click', async () => {
         const { data: kind, error } = await sb.rpc('cancel_booking', { p_booking: b.id, p_sick: isSick });
-        showMsg(error ? error.message : (kind === 'spaet'
+        setMsg('msg', error ? error.message : (kind === 'spaet'
           ? 'Abgesagt. Unter 24h vorher: die Stunde wird neu eingeplant.'
-          : 'Abgesagt.'));
+          : 'Abgesagt.'), error ? 'fehler' : 'ok');
         await refresh();
       });
-      li.append(btn);
+      aktion.append(btn);
     }
+    li.append(aktion);
     ul.append(li);
   }
 }
@@ -153,10 +196,11 @@ async function render() {
 }
 
 function renderPrices() {
-  const ul = $('prices');
-  ul.replaceChildren(...PRICES.map((p) => el('li', `${p.label}: ${p.price} €`)));
+  // Preise sind im Portal nicht nötig, die Liste steht auf der Webseite.
+  void PRICES;
 }
 
 renderPrices();
+setModus('login');
 sb.auth.onAuthStateChange(() => render());
 render();
