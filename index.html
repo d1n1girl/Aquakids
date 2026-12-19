@@ -22,6 +22,7 @@
     <h2>Registrieren / Anmelden</h2>
     <form id="login-form">
       <input id="email" type="email" required placeholder="deine@email.de">
+      <label><input id="agb-ok" type="checkbox" required> Ich akzeptiere die <a href="agb.html">AGB</a></label>
       <button type="submit">Link senden</button>
     </form>
     <p id="login-msg"></p>
@@ -31,6 +32,7 @@
     <p><button id="logout">Abmelden</button></p>
     <p id="card-info"></p>
 
+    <p class="hint">Duo-Stunden werden empfohlen.</p>
     <p class="hint">Bitte nutze die freien Termine. Kurzfristige Absagen führen sonst leicht zu Ausfällen.</p>
 
     <h2>Freie Termine</h2>
@@ -51,6 +53,8 @@
   </section>
 
   <p id="msg"></p>
+
+  <footer><a href="agb.html">AGB</a></footer>
 
   <script type="module" src="app.js"></script>
 </body>

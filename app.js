@@ -25,6 +25,7 @@ function closureFor(iso) {
 
 $('login-form').addEventListener('submit', async (e) => {
   e.preventDefault();
+  if (!$('agb-ok').checked) return ($('login-msg').textContent = 'Bitte die AGB akzeptieren.');
   const { error } = await sb.auth.signInWithOtp({
     email: $('email').value.trim(),
     options: { emailRedirectTo: location.href },
