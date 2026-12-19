@@ -55,3 +55,22 @@ test('Nach 2 freien Absagen bleibt die Karte im 12-Wochen-Fenster', () => {
   assert.equal(r.fitsInWindow, true);
   assert.equal(card.lessons[9].start, start + 11 * WEEK);
 });
+
+import { addExtraLessons, MAX_EXTRA_LESSONS } from './rules.js';
+
+test('Zusatzstunden erst nach der 10. Stunde', () => {
+  const card = makeCard();
+  assert.equal(addExtraLessons(card, 2, now).ok, false);
+});
+
+test('Nach der 10. Stunde: Pause, dann Zusatzstunden hinten dran, max 3', () => {
+  const card = makeCard();
+  const after = start + 10 * WEEK; // 10. Stunde liegt in der Vergangenheit
+  const r = addExtraLessons(card, 5, after, { pauseWeeks: 1 });
+  assert.equal(r.ok, true);
+  assert.equal(r.added, MAX_EXTRA_LESSONS);
+  assert.equal(card.lessons.length, 13);
+  // Letzte Stunde war Woche 9, Pause von 1 Woche, dann Woche 11
+  assert.equal(card.lessons[10].start, start + 11 * WEEK);
+  assert.equal(addExtraLessons(card, 1, after).ok, false);
+});

@@ -57,3 +57,30 @@ export function cancelLesson(card, index, now, { sick = false, closures = [] } =
   const lastOpen = Math.max(...card.lessons.filter((l) => l.status === 'open').map((l) => l.start), card.startDate);
   return { ok: true, late, fitsInWindow: lastOpen <= deadline };
 }
+
+export const MAX_EXTRA_LESSONS = 3; // Zusatzstunden nach der 10. Stunde
+
+// Zusatzstunden hinten dran, nach einer Pause.
+// pauseWeeks = freie Wochen zwischen der letzten Stunde und der ersten Zusatzstunde.
+// Voraussetzung: die 10. Stunde liegt in der Vergangenheit.
+export function addExtraLessons(card, count, now, { closures = [], pauseWeeks = 1 } = {}) {
+  const used = card.extras || 0;
+  const n = Math.min(count, MAX_EXTRA_LESSONS - used);
+  if (n <= 0) return { ok: false, reason: 'Keine Zusatzstunden mehr' };
+
+  const tenth = card.lessons[LESSONS_PER_CARD - 1];
+  if (!tenth || tenth.start > now) return { ok: false, reason: 'Pause erst nach der 10. Stunde' };
+
+  let next = Math.max(...card.lessons.map((l) => l.start));
+  for (let i = 0; i <= pauseWeeks; i++) next = nextFreeWeek(next, closures);
+
+  for (let i = 0; i < n; i++) {
+    card.lessons.push({ start: next, status: 'open', extra: true });
+    next = nextFreeWeek(next, closures);
+  }
+  card.extras = used + n;
+
+  const deadline = card.startDate + PROGRAM_WEEKS * WEEK;
+  const lastOpen = Math.max(...card.lessons.filter((l) => l.status === 'open').map((l) => l.start));
+  return { ok: true, added: n, fitsInWindow: lastOpen <= deadline };
+}
