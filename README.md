@@ -32,3 +32,8 @@ Planungs-App für Schwimmunterricht: Kunden melden sich an und buchen freie Slot
 
 - Absage nur mindestens 24 Stunden vorher, auch bei Krankheit.
 - Eine Stunde pro Woche, 10 Stunden pro Karte, 12-Wochen-Fenster ab Kartenstart.
+
+## Preise
+
+- `prices.js` ist die einzige Stelle für Preise.
+- Offen: alte Preise für alle anderen Produkte (+5 €) und Bestätigung, welches Produkt 650 € kostet.

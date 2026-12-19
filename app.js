@@ -1,5 +1,6 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
+import { PRICES } from './prices.js';
 
 const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const $ = (id) => document.getElementById(id);
@@ -151,5 +152,11 @@ async function render() {
   if (session) await refresh();
 }
 
+function renderPrices() {
+  const ul = $('prices');
+  ul.replaceChildren(...PRICES.map((p) => el('li', `${p.label}: ${p.price} €`)));
+}
+
+renderPrices();
 sb.auth.onAuthStateChange(() => render());
 render();
