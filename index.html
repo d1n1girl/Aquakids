@@ -5,19 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Aquakids</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; color: #0b3c5d; }
+    body { font-family: system-ui, sans-serif; max-width: 680px; margin: 2rem auto; padding: 0 1rem; color: #0b3c5d; }
     h1 { color: #0b3c5d; }
-    li { margin: 0.4rem 0; }
-    button { margin-left: 0.4rem; }
+    li { margin: 0.5rem 0; }
+    button { margin: 0.2rem 0.3rem 0 0; }
     #msg { color: #b00020; min-height: 1.2em; }
-    li.closed { background: #ffe0b2; border-radius: 4px; }
+    li.closed { background: #ffe0b2; border-radius: 4px; padding: 2px 4px; }
+    li.green { background: #c8f7c5; border-radius: 4px; padding: 2px 4px; }
+    .hint { background: #eef6fb; padding: 0.6rem; border-radius: 6px; }
   </style>
 </head>
 <body>
   <h1>Aquakids</h1>
 
   <section id="login">
-    <h2>Anmelden</h2>
+    <h2>Registrieren / Anmelden</h2>
     <form id="login-form">
       <input id="email" type="email" required placeholder="deine@email.de">
       <button type="submit">Link senden</button>
@@ -28,10 +30,24 @@
   <section id="app" hidden>
     <p><button id="logout">Abmelden</button></p>
     <p id="card-info"></p>
+
+    <p class="hint">Bitte nutze die freien Termine. Kurzfristige Absagen führen sonst leicht zu Ausfällen.</p>
+
     <h2>Freie Termine</h2>
     <ul id="slots"></ul>
+
     <h2>Meine Termine</h2>
     <ul id="bookings"></ul>
+
+    <h2>Benachrichtigung oder Anfrage</h2>
+    <form id="notify-form">
+      <input id="notify-day" type="date" required>
+      <select id="notify-kind">
+        <option value="benachrichtigen">Per E-Mail benachrichtigen, wenn frei</option>
+        <option value="anfrage">Anfrage für diesen Tag</option>
+      </select>
+      <button type="submit">Speichern</button>
+    </form>
   </section>
 
   <p id="msg"></p>
