@@ -57,10 +57,14 @@ $('login-form').addEventListener('submit', async (e) => {
 
   if (!$('agb-ok').checked) return setMsg('login-msg', 'Bitte die AGB akzeptieren.');
   const name = $('name').value.trim();
+  const handy = $('handy').value.trim();
+  if (!name || handy.replace(/\D/g, '').length < 6) {
+    return setMsg('login-msg', 'Bitte Name und eine Handynummer angeben.');
+  }
   const { error } = await sb.auth.signUp({
     email,
     password: passwort,
-    options: { data: { name }, emailRedirectTo: location.href },
+    options: { data: { name, phone: handy }, emailRedirectTo: location.href },
   });
   if (error) return setMsg('login-msg', error.message);
   setMsg('login-msg', 'Konto erstellt. Bitte bestätige die E-Mail, dann kannst du dich anmelden.', 'ok');
@@ -210,14 +214,16 @@ function speichereEingaben() {
     modus,
     email: $('email').value,
     name: $('name').value,
+    handy: $('handy').value,
     agb: $('agb-ok').checked,
   }));
 }
 const gespeichert = gespeicherteEingaben();
 $('email').value = gespeichert.email || '';
 $('name').value = gespeichert.name || '';
+$('handy').value = gespeichert.handy || '';
 $('agb-ok').checked = !!gespeichert.agb;
-['email', 'name'].forEach((id) => $(id).addEventListener('input', speichereEingaben));
+['email', 'name', 'handy'].forEach((id) => $(id).addEventListener('input', speichereEingaben));
 $('agb-ok').addEventListener('change', speichereEingaben);
 $('tab-login').addEventListener('click', speichereEingaben);
 $('tab-register').addEventListener('click', speichereEingaben);

@@ -5,6 +5,7 @@ create extension if not exists pgcrypto;
 create table if not exists profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   name text,
+  phone text,
   is_admin boolean not null default false
 );
 
@@ -93,7 +94,8 @@ $$;
 create or replace function handle_new_user() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  insert into profiles (id) values (new.id);
+  insert into profiles (id, name, phone)
+  values (new.id, new.raw_user_meta_data->>'name', new.raw_user_meta_data->>'phone');
   return new;
 end $$;
 
